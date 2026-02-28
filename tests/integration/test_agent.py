@@ -22,8 +22,8 @@ from A2A_POC.agent import root_agent
 
 def test_agent_stream() -> None:
     """
-    Integration test for the agent stream functionality.
-    Tests that the agent returns valid streaming responses.
+    Integration test for the Q&A agent stream functionality.
+    Tests that the agent returns valid streaming responses using Google Search.
     """
 
     session_service = InMemorySessionService()
@@ -32,7 +32,7 @@ def test_agent_stream() -> None:
     runner = Runner(agent=root_agent, session_service=session_service, app_name="test")
 
     message = types.Content(
-        role="user", parts=[types.Part.from_text(text="Why is the sky blue?")]
+        role="user", parts=[types.Part.from_text(text="What is the capital of France?")]
     )
 
     events = list(

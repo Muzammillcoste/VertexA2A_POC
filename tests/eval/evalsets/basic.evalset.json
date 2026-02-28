@@ -1,7 +1,7 @@
 {
   "eval_set_id": "basic_eval",
-  "name": "Basic Agent Evaluation",
-  "description": "Sample evaluation set for testing core agent functionality. Customize these cases based on your DESIGN_SPEC.md.",
+  "name": "Basic Q&A Agent Evaluation",
+  "description": "Evaluation set for the Q&A agent with Google Search.",
   "eval_cases": [
     {
       "eval_id": "greeting",
@@ -19,11 +19,26 @@
       }
     },
     {
+      "eval_id": "capital_question",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [{"text": "What is the capital of France?"}]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
       "eval_id": "weather_query",
       "conversation": [
         {
           "user_content": {
-            "parts": [{"text": "What's the weather like in San Francisco?"}]
+            "parts": [{"text": "What's the weather like in Tokyo?"}]
           }
         }
       ],

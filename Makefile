@@ -1,6 +1,11 @@
 
 # ==============================================================================
-# Installation & Setup
+# A2A Agent on Vertex AI Agent Engine
+# Following: https://discuss.google.dev/t/building-bridges-deploy-agents-with-a2a-on-vertex-ai-agent-engine/264044
+# ==============================================================================
+
+# ==============================================================================
+# Installation & Setup (Blog Step 1)
 # ==============================================================================
 
 # Install dependencies using uv package manager
@@ -12,35 +17,71 @@ install:
 # Playground Targets
 # ==============================================================================
 
-# Launch local dev playground
+# Launch local dev playground (ADK Web UI)
 playground:
 	@echo "==============================================================================="
 	@echo "| 🚀 Starting your agent playground...                                        |"
 	@echo "|                                                                             |"
-	@echo "| 💡 Try asking: What's the weather in San Francisco?                         |"
+	@echo "| 💡 Try asking: What is the capital of France?                               |"
 	@echo "|                                                                             |"
-	@echo "| 🔍 IMPORTANT: Select the 'A2A_POC' folder to interact with your agent.          |"
+	@echo "| 🔍 IMPORTANT: Select the 'A2A_POC' folder to interact with your agent.     |"
 	@echo "==============================================================================="
 	uv run adk web . --port 8501 --reload_agents
 
 # ==============================================================================
-# Backend Deployment Targets
+# A2A Server Targets
 # ==============================================================================
 
-# Deploy the agent remotely
-# Usage: make deploy [AGENT_IDENTITY=true] - Set AGENT_IDENTITY=true to enable per-agent IAM identity (Preview)
-deploy:
-	(uv export --no-hashes --no-header --no-dev --no-emit-project --no-annotate > A2A_POC/app_utils/.requirements.txt 2>/dev/null || \
-	uv export --no-hashes --no-header --no-dev --no-emit-project > A2A_POC/app_utils/.requirements.txt) && \
-	uv run -m A2A_POC.app_utils.deploy \
-		--source-packages=./A2A_POC \
-		--entrypoint-module=A2A_POC.agent_engine_app \
-		--entrypoint-object=agent_engine \
-		--requirements-file=A2A_POC/app_utils/.requirements.txt \
-		$(if $(AGENT_IDENTITY),--agent-identity)
+# Start the A2A server locally for testing (Blog Step 4)
+A2A_PORT ?= 8001
+a2a-server:
+	@echo "==============================================================================="
+	@echo "| Starting A2A server on port $(A2A_PORT)...                                  |"
+	@echo "|                                                                             |"
+	@echo "| Agent Card: http://localhost:$(A2A_PORT)/.well-known/agent-card.json         |"
+	@echo "|                                                                             |"
+	@echo "| Other agents can consume this agent via A2A protocol at:                    |"
+	@echo "|    http://localhost:$(A2A_PORT)                                              |"
+	@echo "==============================================================================="
+	uv run uvicorn A2A_POC.a2a_server:a2a_app --host 0.0.0.0 --port $(A2A_PORT) --reload
 
-# Alias for 'make deploy' for backward compatibility
-backend: deploy
+# Test the agent locally using A2A protocol (Blog Step 4)
+# Usage: make test-local
+#        make test-local QUERY="What is the weather in Tokyo?"
+test-local:
+	@echo "==============================================================================="
+	@echo "| Testing A2A Agent Locally (Blog Step 4)                                     |"
+	@echo "==============================================================================="
+	uv run python test_local_agent.py \
+		$(if $(QUERY),--query "$(QUERY)")
+
+# ==============================================================================
+# Deployment Targets (Blog Step 5)
+# ==============================================================================
+
+# Deploy the agent to Vertex AI Agent Engine
+# Usage: make deploy
+#        make deploy STAGING_BUCKET=gs://my-bucket
+deploy:
+	uv run python -m A2A_POC.app_utils.deploy \
+		$(if $(STAGING_BUCKET),--staging-bucket=$(STAGING_BUCKET)) \
+		$(if $(DISPLAY_NAME),--display-name=$(DISPLAY_NAME))
+
+# Update an existing deployed agent
+# Usage: make update
+#        make update RESOURCE_NAME=projects/.../reasoningEngines/...
+update:
+	uv run python -m A2A_POC.app_utils.deploy --update \
+		$(if $(RESOURCE_NAME),--resource-name=$(RESOURCE_NAME)) \
+		$(if $(STAGING_BUCKET),--staging-bucket=$(STAGING_BUCKET))
+
+# Test the deployed agent (Blog Step 6)
+# Usage: make test-deployed
+#        make test-deployed QUERY="What is the capital of Italy?"
+test-deployed:
+	uv run python test_deployed_agent.py \
+		$(if $(QUERY),--query "$(QUERY)") \
+		$(if $(RESOURCE_NAME),--resource-name $(RESOURCE_NAME))
 
 # ==============================================================================
 # Testing & Code Quality

@@ -2,49 +2,36 @@
 
 ## Reference Documentation
 
-If you have ADK skills available (`/adk-cheatsheet`, `/adk-eval-guide`, `/adk-deploy-guide`),
-use those instead of fetching the URLs below.
-
-Otherwise, fetch these resources as needed:
-- **ADK Cheatsheet**: https://raw.githubusercontent.com/GoogleCloudPlatform/agent-starter-pack/refs/heads/main/agent_starter_pack/resources/docs/adk-cheatsheet.md — Agent definitions, tools, callbacks, orchestration
-- **Evaluation Guide**: https://raw.githubusercontent.com/GoogleCloudPlatform/agent-starter-pack/refs/heads/main/agent_starter_pack/resources/docs/adk-eval-guide.md — Eval config, metrics, gotchas
-- **Deployment Guide**: https://raw.githubusercontent.com/GoogleCloudPlatform/agent-starter-pack/refs/heads/main/agent_starter_pack/resources/docs/adk-deploy-guide.md — Infrastructure, CI/CD, testing deployed agents
-- **Development Guide**: https://raw.githubusercontent.com/GoogleCloudPlatform/agent-starter-pack/refs/heads/main/docs/guide/development-guide.md — Full development workflow
-- **ADK Docs**: https://google.github.io/adk-docs/llms.txt
+- **Blog Post**: https://discuss.google.dev/t/building-bridges-deploy-agents-with-a2a-on-vertex-ai-agent-engine/264044
+- **A2A Protocol**: https://a2a-protocol.org/latest/
+- **ADK Docs**: https://google.github.io/adk-docs/
+- **Agent Engine Docs**: https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview
 
 ---
 
-## Development Phases
+## Architecture
 
-### Phase 1: Understand Requirements
-Before writing any code, understand the project's requirements, constraints, and success criteria.
+This project implements a Q&A agent with A2A support on Vertex AI Agent Engine:
 
-### Phase 2: Build and Implement
-Implement agent logic in `A2A_POC/`. Use `make playground` for interactive testing. Iterate based on user feedback.
-
-### Phase 3: The Evaluation Loop (Main Iteration Phase)
-Start with 1-2 eval cases, run `make eval`, iterate. Expect 5-10+ iterations. See the **Evaluation Guide** for metrics, evalset schema, LLM-as-judge config, and common gotchas.
-
-### Phase 4: Pre-Deployment Tests
-Run `make test`. Fix issues until all tests pass.
-
-### Phase 5: Deploy to Dev
-**Requires explicit human approval.** Run `make deploy` only after user confirms. See the **Deployment Guide** for details.
-
-### Phase 6: Production Deployment
-Ask the user: Option A (simple single-project) or Option B (full CI/CD pipeline with `uvx agent-starter-pack setup-cicd`). See the [deployment docs](https://raw.githubusercontent.com/GoogleCloudPlatform/agent-starter-pack/refs/heads/main/docs/guide/deployment.md) for step-by-step instructions.
+1. **agent.py** — ADK LlmAgent with Gemini 2.5 Flash + Google Search (Blog Step 2)
+2. **a2a_executor.py** — QnAAgentExecutor bridges A2A ↔ ADK (Blog Step 3)
+3. **agent_engine_app.py** — A2aAgent template + AgentCard (Blog Steps 3-4)
+4. **a2a_server.py** — Local A2A server for testing
+5. **app_utils/deploy.py** — Deploy to Agent Engine (Blog Step 5)
 
 ## Development Commands
 
 | Command | Purpose |
 |---------|---------|
-| `make playground` | Interactive local testing |
+| `make install` | Install dependencies |
+| `make playground` | Interactive local testing (ADK Web UI) |
+| `make a2a-server` | Start local A2A server |
+| `make test-local` | Test A2A locally (Blog Step 4) |
+| `make deploy` | Deploy to Agent Engine (Blog Step 5) |
+| `make test-deployed` | Test deployed agent (Blog Step 6) |
 | `make test` | Run unit and integration tests |
 | `make eval` | Run evaluation against evalsets |
-| `make eval-all` | Run all evalsets |
 | `make lint` | Check code quality |
-| `make setup-dev-env` | Set up dev infrastructure (Terraform) |
-| `make deploy` | Deploy to dev |
 
 ---
 
